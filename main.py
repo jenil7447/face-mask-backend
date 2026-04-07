@@ -1,3 +1,31 @@
+import os
+import urllib.request
+
+def download_model(url: str, filename: str):
+    """Download model if not already present"""
+    if not os.path.exists(filename):
+        print(f"Downloading {filename}...")
+        urllib.request.urlretrieve(url, filename)
+        print(f"✅ {filename} downloaded!")
+    else:
+        print(f"✅ {filename} already exists.")
+
+# ── Download both models at startup ──────────────
+# You'll fill these URLs in Step 3 of Render setup
+CNN_MODEL_URL       = os.getenv("CNN_MODEL_URL", "")
+MOBILENET_MODEL_URL = os.getenv("MOBILENET_MODEL_URL", "")
+
+if CNN_MODEL_URL:
+    download_model(CNN_MODEL_URL, "face_mask_model.pth")
+
+if MOBILENET_MODEL_URL:
+    download_model(MOBILENET_MODEL_URL, "pre_trained_model.pth")
+
+# ── Then load models ──────────────────────────────
+print("Loading models...")
+cnn_model, mobilenet_model, device = load_all_models()
+print("✅ Both models ready!")
+
 # main.py
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,7 +45,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000",
+                   "https://your-app.vercel.app",    # ← add your vercel URL here
+                    "https://*.vercel.app"
+                ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
